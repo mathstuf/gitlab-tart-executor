@@ -22,13 +22,13 @@ if [ "${1-}" = artifacts-uploader ]; then
 			positional) ;;
 			option)
 				case "$argument" in
-					--timeout) mode=skip; continue ;;
-					--timeout=*) continue ;;
+					--timeout|--response-header-timeout) mode=skip; continue ;;
+					--timeout=*|--response-header-timeout=*) continue ;;
 					--) mode=positional ;;
 					# Preserve values even when they look like a filtered flag.
 					--url|--token|--id|--tls-ca-file|--tls-cert-file|--tls-key-file|\
 					--path|--exclude|--name|--expire-in|--artifact-format|--artifact-type|\
-					--compression-level|--transfer-meter-frequency|--response-header-timeout|\
+					--compression-level|--transfer-meter-frequency|\
 					--runner-id|--repo-url|--repo-digest|--job-name|--executor-name|\
 					--runner-name|--metadata-parameter|--started-at|--ended-at|--schema-version)
 						mode=value ;;

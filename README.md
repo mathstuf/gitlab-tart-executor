@@ -262,10 +262,10 @@ If discovery fails, preparation logs a warning and records an unknown version
 instead of failing the job.
 
 For a detected guest version older than 18.10, the executor omits
-`artifacts-uploader --timeout` when forwarding helper commands. Both
-`--timeout VALUE` and `--timeout=VALUE` forms are handled. Other commands and
-their arguments are unchanged, as are commands on newer or unknown guest
-versions.
+`--timeout` and `--response-header-timeout` from `artifacts-uploader` commands.
+Both separate (`--flag VALUE`) and equals (`--flag=VALUE`) forms are handled.
+Other commands and their arguments are unchanged, as are commands on newer or
+unknown guest versions.
 
 ## Local Development
 
