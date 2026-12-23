@@ -261,8 +261,11 @@ the detected version in job-scoped host state for subsequent executor stages.
 If discovery fails, preparation logs a warning and records an unknown version
 instead of failing the job.
 
-Version discovery does not modify forwarded commands. Command-specific
-compatibility filtering is follow-up work.
+For a detected guest version older than 18.10, the executor omits
+`artifacts-uploader --timeout` when forwarding helper commands. Both
+`--timeout VALUE` and `--timeout=VALUE` forms are handled. Other commands and
+their arguments are unchanged, as are commands on newer or unknown guest
+versions.
 
 ## Local Development
 
