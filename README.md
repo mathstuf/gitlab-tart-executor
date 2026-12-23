@@ -253,6 +253,17 @@ that required paid sponsorship upon exceeding a free limit.
 
 <sup>1</sup>: to use the directory mounting feature, both the host and the guest need to run macOS 13.0 (Ventura) or newer.
 
+## GitLab Runner version discovery
+
+During preparation, the executor queries `gitlab-runner --version` inside the VM
+after any requested installation. It uses the configured job shell and records
+the detected version in job-scoped host state for subsequent executor stages.
+If discovery fails, preparation logs a warning and records an unknown version
+instead of failing the job.
+
+Version discovery does not modify forwarded commands. Command-specific
+compatibility filtering is follow-up work.
+
 ## Local Development
 
 In order to test a local change with your GitLab Runner, you first need to build the binary:

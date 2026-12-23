@@ -233,6 +233,17 @@ func runPrepareVM(cmd *cobra.Command, _ []string) error {
 		}
 	}
 
+	runnerVersion, err := gitlab.QueryRunnerVersion(ssh, config.Shell)
+	if err != nil {
+		log.Printf("Warning: %v; GitLab Runner version is unknown", err)
+	} else {
+		log.Printf("GitLab Runner version in VM: %s", runnerVersion)
+	}
+
+	if err := vm.SaveState(tart.VMState{GitLabRunnerVersion: runnerVersion}); err != nil {
+		return err
+	}
+
 	if config.Timezone != "" {
 		log.Println("Setting timezone...")
 
