@@ -3,8 +3,10 @@ package run
 import (
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"os"
+	"strings"
 
 	"github.com/cirruslabs/gitlab-tart-executor/internal/gitlab"
 	"github.com/cirruslabs/gitlab-tart-executor/internal/localnetworkhelper"
@@ -36,6 +38,7 @@ func runScriptInsideVM(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return err
 	}
+	defer scriptFile.Close()
 
 	gitLabEnv, err := gitlab.InitEnv()
 	if err != nil {
@@ -65,7 +68,7 @@ func runScriptInsideVM(cmd *cobra.Command, args []string) error {
 	defer sshSession.Close()
 
 	// GitLab script ends with an `exit` command which will terminate the SSH session
-	sshSession.Stdin = scriptFile
+	sshSession.Stdin = scriptWithRunnerCompatibility(vm, scriptFile)
 	sshSession.Stdout = os.Stdout
 	sshSession.Stderr = os.Stderr
 
@@ -88,6 +91,17 @@ func runScriptInsideVM(cmd *cobra.Command, args []string) error {
 	}
 
 	return nil
+}
+
+func scriptWithRunnerCompatibility(vm *tart.VM, script io.Reader) io.Reader {
+	state, err := vm.LoadState()
+	if err != nil {
+		log.Printf("Warning: %v; GitLab Runner compatibility filtering is disabled", err)
+
+		return script
+	}
+
+	return io.MultiReader(strings.NewReader(gitlab.RunnerCompatibilityScript(state.GitLabRunnerVersion)), script)
 }
 
 func propagateSSHExitError(sshExitError *ssh.ExitError) {
